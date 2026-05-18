@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DevOps Pi</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0f0f0f;
+      --surface: #1a1a1a;
+      --border: #2a2a2a;
+      --accent: #6c63ff;
+      --accent2: #ff6584;
+      --text: #e8e8e8;
+      --muted: #888;
+      --radius: 12px;
+      --transition: 0.3s ease;
+    }
+    [data-theme="light"] {
+      --bg: #f5f5f5;
+      --surface: #ffffff;
+      --border: #e0e0e0;
+      --text: #1a1a1a;
+      --muted: #666;
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      transition: background var(--transition), color var(--transition);
+    }
+
+    /* NAV */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1rem 2rem;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+      transition: background var(--transition);
+    }
+    .logo { font-size: 1.4rem; font-weight: 700; color: var(--accent); letter-spacing: -0.5px; }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a { text-decoration: none; color: var(--muted); font-size: 0.95rem; transition: color var(--transition); }
+    .nav-links a:hover { color: var(--accent); }
+    .nav-right { display: flex; align-items: center; gap: 1rem; }
+    .theme-toggle {
+      background: var(--surface); border: 1px solid var(--border);
+      color: var(--text); cursor: pointer; padding: 0.4rem 0.9rem;
+      border-radius: 20px; font-size: 0.85rem; transition: all var(--transition);
+    }
+    .theme-toggle:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* HERO */
+    #hero {
+      min-height: 100vh;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 6rem 2rem 4rem;
+      background: radial-gradient(ellipse at 50% 0%, rgba(108,99,255,0.15) 0%, transparent 60%);
+    }
+    .badge {
+      display: inline-block; background: rgba(108,99,255,0.15);
+      border: 1px solid rgba(108,99,255,0.4); color: var(--accent);
+      padding: 0.3rem 1rem; border-radius: 20px; font-size: 0.8rem;
+      margin-bottom: 1.5rem; letter-spacing: 1px; text-transform: uppercase;
+    }
+    h1 { font-size: clamp(2.5rem, 6vw, 5rem); font-weight: 800; line-height: 1.1; margin-bottom: 1rem; }
+    .gradient-text {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .hero-sub { font-size: 1.15rem; color: var(--muted); max-width: 540px; margin-bottom: 2.5rem; }
+    .hero-btns { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; }
+    .btn {
+      padding: 0.75rem 1.8rem; border-radius: 8px; font-size: 0.95rem;
+      font-weight: 600; cursor: pointer; border: none; transition: all var(--transition); text-decoration: none;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: #5a52e0; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(108,99,255,0.35); }
+    .btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border); }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
+    .scroll-indicator { margin-top: 4rem; color: var(--muted); font-size: 0.8rem; animation: bounce 2s infinite; }
+    @keyframes bounce { 0%,100%{transform:translateY(0)}50%{transform:translateY(6px)} }
+
+    /* SECTIONS */
+    section { padding: 6rem 2rem; max-width: 1100px; margin: 0 auto; }
+    .section-label { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 2px; color: var(--accent); margin-bottom: 0.5rem; }
+    .section-title { font-size: clamp(1.8rem, 3vw, 2.5rem); font-weight: 700; margin-bottom: 1rem; }
+    .section-sub { color: var(--muted); max-width: 500px; margin-bottom: 3rem; }
+
+    /* STATS */
+    #stats { background: var(--surface); border-radius: var(--radius); max-width: 100%; padding: 4rem 2rem; }
+    .stats-inner { max-width: 1100px; margin: 0 auto; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 2rem; }
+    .stat-card { text-align: center; padding: 2rem 1rem; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); transition: transform var(--transition), box-shadow var(--transition); }
+    .stat-card:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(0,0,0,0.2); }
+    .stat-num { font-size: 2.8rem; font-weight: 800; color: var(--accent); }
+    .stat-label { font-size: 0.9rem; color: var(--muted); margin-top: 0.25rem; }
+
+    /* FEATURES */
+    .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; }
+    .feature-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 2rem; cursor: pointer; transition: all var(--transition);
+      position: relative; overflow: hidden;
+    }
+    .feature-card::before {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(108,99,255,0.08), transparent);
+      opacity: 0; transition: opacity var(--transition);
+    }
+    .feature-card:hover { transform: translateY(-4px); border-color: var(--accent); }
+    .feature-card:hover::before { opacity: 1; }
+    .feature-icon { font-size: 2rem; margin-bottom: 1rem; }
+    .feature-card h3 { font-size: 1.1rem; margin-bottom: 0.5rem; }
+    .feature-card p { color: var(--muted); font-size: 0.9rem; }
+
+    /* INTERACTIVE DEMO */
+    #demo { background: var(--surface); max-width: 100%; padding: 5rem 2rem; }
+    .demo-inner { max-width: 1100px; margin: 0 auto; }
+    .demo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: start; }
+    @media(max-width: 700px) { .demo-grid { grid-template-columns: 1fr; } }
+    .todo-box { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; }
+    .todo-box h3 { font-size: 1rem; margin-bottom: 1rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; font-size: 0.8rem; }
+    .todo-input-row { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
+    .todo-input {
+      flex: 1; padding: 0.6rem 1rem; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; color: var(--text); font-size: 0.9rem; outline: none; transition: border-color var(--transition);
+    }
+    .todo-input:focus { border-color: var(--accent); }
+    .btn-add { background: var(--accent); color: #fff; border: none; border-radius: 8px; padding: 0.6rem 1.2rem; cursor: pointer; font-size: 0.9rem; font-weight: 600; transition: background var(--transition); }
+    .btn-add:hover { background: #5a52e0; }
+    .todo-list { list-style: none; display: flex; flex-direction: column; gap: 0.5rem; }
+    .todo-item {
+      display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+      font-size: 0.9rem; cursor: pointer; transition: all var(--transition);
+      animation: slideIn 0.25s ease;
+    }
+    @keyframes slideIn { from{opacity:0;transform:translateY(-8px)} to{opacity:1;transform:none} }
+    .todo-item.done { text-decoration: line-through; color: var(--muted); opacity: 0.6; }
+    .todo-check { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--border); flex-shrink: 0; transition: all var(--transition); }
+    .todo-item.done .todo-check { background: var(--accent); border-color: var(--accent); }
+    .todo-del { margin-left: auto; background: none; border: none; color: var(--muted); cursor: pointer; font-size: 1.1rem; transition: color var(--transition); padding: 0 0.2rem; }
+    .todo-del:hover { color: var(--accent2); }
+    .filters { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
+    .filter-btn { background: none; border: 1px solid var(--border); color: var(--muted); border-radius: 6px; padding: 0.3rem 0.8rem; cursor: pointer; font-size: 0.8rem; transition: all var(--transition); }
+    .filter-btn.active { border-color: var(--accent); color: var(--accent); }
+    .color-box { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; }
+    .color-box h3 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 1rem; }
+    .palette { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.5rem; }
+    .swatch { width: 40px; height: 40px; border-radius: 8px; cursor: pointer; transition: transform var(--transition); border: 2px solid transparent; }
+    .swatch:hover, .swatch.selected { transform: scale(1.15); border-color: #fff; }
+    .preview-box { height: 120px; border-radius: 10px; transition: background 0.4s ease; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; color: #fff; font-weight: 600; }
+    .range-row { margin-top: 1rem; }
+    .range-row label { font-size: 0.8rem; color: var(--muted); }
+    input[type=range] { width: 100%; accent-color: var(--accent); margin-top: 0.4rem; }
+
+    /* CONTACT */
+    .contact-form { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 2.5rem; max-width: 600px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+    @media(max-width:500px) { .form-row { grid-template-columns: 1fr; } }
+    .form-group { display: flex; flex-direction: column; gap: 0.4rem; margin-bottom: 1rem; }
+    .form-group label { font-size: 0.85rem; color: var(--muted); }
+    .form-control {
+      padding: 0.7rem 1rem; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 8px; color: var(--text); font-size: 0.9rem; outline: none;
+      transition: border-color var(--transition); font-family: inherit;
+    }
+    .form-control:focus { border-color: var(--accent); }
+    textarea.form-control { resize: vertical; min-height: 120px; }
+    .form-success { display: none; text-align: center; padding: 2rem; color: var(--accent); font-size: 1.1rem; }
+    .form-success .check { font-size: 3rem; display: block; margin-bottom: 0.5rem; }
+
+    /* FOOTER */
+    footer { border-top: 1px solid var(--border); padding: 2rem; text-align: center; color: var(--muted); font-size: 0.85rem; }
+
+    /* MOBILE NAV */
+    @media(max-width:600px) {
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <span class="logo">⬡ DevOps Pi</span>
+  <ul class="nav-links">
+    <li><a href="#features">Features</a></li>
+    <li><a href="#stats">Stats</a></li>
+    <li><a href="#demo">Demo</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="theme-toggle" onclick="toggleTheme()">☀ Light</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div id="hero">
+  <span class="badge">✦ Open Source · Raspberry Pi</span>
+  <h1>Build. Deploy.<br><span class="gradient-text">Automate.</span></h1>
+  <p class="hero-sub">A lightweight DevOps dashboard for Raspberry Pi. Monitor services, run pipelines, and ship faster from a single page.</p>
+  <div class="hero-btns">
+    <a href="#demo" class="btn btn-primary">Try the Demo</a>
+    <a href="#features" class="btn btn-outline">Learn More</a>
+  </div>
+  <div class="scroll-indicator">↓ scroll</div>
+</div>
+
+<!-- STATS -->
+<div id="stats">
+  <div class="stats-inner">
+    <div style="text-align:center;margin-bottom:3rem">
+      <div class="section-label">By the numbers</div>
+      <div class="section-title">Built for performance</div>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-num" data-target="99">0</div><div class="stat-label">Uptime %</div></div>
+      <div class="stat-card"><div class="stat-num" data-target="142">0</div><div class="stat-label">MB Memory Usage</div></div>
+      <div class="stat-card"><div class="stat-num" data-target="8">0</div><div class="stat-label">Services Monitored</div></div>
+      <div class="stat-card"><div class="stat-num" data-target="512">0</div><div class="stat-label">Deploys Run</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="section-label">What's included</div>
+  <div class="section-title">Everything you need</div>
+  <p class="section-sub">All the tools to run a smooth DevOps workflow on low-power hardware.</p>
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon">⚡</div>
+      <h3>Real-time Monitoring</h3>
+      <p>CPU, memory, and disk usage at a glance with live-updating charts.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🚀</div>
+      <h3>Pipeline Automation</h3>
+      <p>Trigger builds and deployments directly from the dashboard via webhooks.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🔐</div>
+      <h3>Secure by Default</h3>
+      <p>SSH key auth, encrypted secrets, and role-based access control built in.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🐳</div>
+      <h3>Docker Native</h3>
+      <p>Manage containers, view logs, and restart services with one click.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📦</div>
+      <h3>Artifact Storage</h3>
+      <p>Store and version build artifacts locally with optional S3 sync.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🌐</div>
+      <h3>Reverse Proxy</h3>
+      <p>Nginx-based routing with automatic TLS via Let's Encrypt.</p>
+    </div>
+  </div>
+</section>
+
+<!-- INTERACTIVE DEMO -->
+<div id="demo">
+  <div class="demo-inner">
+    <div class="section-label">Interactive</div>
+    <div class="section-title" style="margin-bottom:0.5rem">Try it yourself</div>
+    <p class="section-sub">Two live components — a task manager and a color explorer.</p>
+    <div class="demo-grid">
+
+      <!-- TODO -->
+      <div class="todo-box">
+        <h3>Task Manager</h3>
+        <div class="todo-input-row">
+          <input class="todo-input" id="todoInput" type="text" placeholder="Add a new task…" onkeydown="if(event.key==='Enter')addTodo()">
+          <button class="btn-add" onclick="addTodo()">Add</button>
+        </div>
+        <div class="filters">
+          <button class="filter-btn active" onclick="setFilter('all',this)">All</button>
+          <button class="filter-btn" onclick="setFilter('active',this)">Active</button>
+          <button class="filter-btn" onclick="setFilter('done',this)">Done</button>
+        </div>
+        <ul class="todo-list" id="todoList"></ul>
+      </div>
+
+      <!-- COLOR EXPLORER -->
+      <div class="color-box">
+        <h3>Colour Explorer</h3>
+        <div class="palette" id="palette"></div>
+        <div class="preview-box" id="previewBox">Click a colour</div>
+        <div class="range-row">
+          <label>Opacity: <span id="opacityVal">100</span>%</label>
+          <input type="range" min="10" max="100" value="100" oninput="setOpacity(this.value)">
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="section-label">Get in touch</div>
+  <div class="section-title">Say hello</div>
+  <p class="section-sub">Have a question or want to collaborate? Drop a message.</p>
+  <div class="contact-form">
+    <div id="formWrap">
+      <div class="form-row">
+        <div class="form-group">
+          <label>First name</label>
+          <input class="form-control" type="text" placeholder="Ada">
+        </div>
+        <div class="form-group">
+          <label>Last name</label>
+          <input class="form-control" type="text" placeholder="Lovelace">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input class="form-control" type="email" placeholder="ada@example.com">
+      </div>
+      <div class="form-group">
+        <label>Message</label>
+        <textarea class="form-control" placeholder="Tell me about your project…"></textarea>
+      </div>
+      <button class="btn btn-primary" style="width:100%" onclick="submitForm()">Send Message</button>
+    </div>
+    <div class="form-success" id="formSuccess">
+      <span class="check">✓</span>
+      Message sent! I'll get back to you soon.
+    </div>
+  </div>
+</section>
+
+<footer>
+  Built with HTML · CSS · JS &nbsp;·&nbsp; DevOps Pi © 2026
+</footer>
+
+<script>
+  // THEME
+  function toggleTheme() {
+    const html = document.documentElement;
+    const isDark = html.dataset.theme === 'dark';
+    html.dataset.theme = isDark ? 'light' : 'dark';
+    document.querySelector('.theme-toggle').textContent = isDark ? '☾ Dark' : '☀ Light';
+  }
+
+  // COUNTER ANIMATION
+  function animateCounters() {
+    document.querySelectorAll('[data-target]').forEach(el => {
+      const target = +el.dataset.target;
+      const duration = 1400;
+      const step = target / (duration / 16);
+      let current = 0;
+      const timer = setInterval(() => {
+        current = Math.min(current + step, target);
+        el.textContent = Math.floor(current);
+        if (current >= target) clearInterval(timer);
+      }, 16);
+    });
+  }
+  const statsObs = new IntersectionObserver(entries => {
+    if (entries[0].isIntersecting) { animateCounters(); statsObs.disconnect(); }
+  }, { threshold: 0.3 });
+  statsObs.observe(document.getElementById('stats'));
+
+  // TODO
+  let todos = [
+    { id: 1, text: 'Set up Nginx reverse proxy', done: true },
+    { id: 2, text: 'Configure Docker Compose', done: false },
+    { id: 3, text: 'Add SSL certificates', done: false },
+  ];
+  let filter = 'all';
+  let nextId = 4;
+
+  function renderTodos() {
+    const list = document.getElementById('todoList');
+    const visible = todos.filter(t =>
+      filter === 'all' ? true : filter === 'done' ? t.done : !t.done
+    );
+    list.innerHTML = visible.map(t => `
+      <li class="todo-item ${t.done ? 'done' : ''}" onclick="toggleTodo(${t.id})">
+        <div class="todo-check"></div>
+        <span>${t.text}</span>
+        <button class="todo-del" onclick="event.stopPropagation();deleteTodo(${t.id})">×</button>
+      </li>
+    `).join('');
+  }
+
+  function addTodo() {
+    const input = document.getElementById('todoInput');
+    const text = input.value.trim();
+    if (!text) return;
+    todos.unshift({ id: nextId++, text, done: false });
+    input.value = '';
+    renderTodos();
+  }
+  function toggleTodo(id) {
+    todos = todos.map(t => t.id === id ? { ...t, done: !t.done } : t);
+    renderTodos();
+  }
+  function deleteTodo(id) {
+    todos = todos.filter(t => t.id !== id);
+    renderTodos();
+  }
+  function setFilter(f, btn) {
+    filter = f;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderTodos();
+  }
+  renderTodos();
+
+  // COLOUR EXPLORER
+  const colors = ['#6c63ff','#ff6584','#43c59e','#f9a825','#ef5350','#29b6f6','#ab47bc','#ff7043'];
+  let selectedColor = colors[0];
+  let opacity = 1;
+  const palette = document.getElementById('palette');
+  colors.forEach((c, i) => {
+    const s = document.createElement('div');
+    s.className = 'swatch' + (i === 0 ? ' selected' : '');
+    s.style.background = c;
+    s.onclick = () => {
+      selectedColor = c;
+      document.querySelectorAll('.swatch').forEach(x => x.classList.remove('selected'));
+      s.classList.add('selected');
+      updatePreview();
+    };
+    palette.appendChild(s);
+  });
+  function hexToRgb(hex) {
+    const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+    return `${r}, ${g}, ${b}`;
+  }
+  function updatePreview() {
+    const box = document.getElementById('previewBox');
+    box.style.background = `rgba(${hexToRgb(selectedColor)}, ${opacity})`;
+    box.textContent = selectedColor.toUpperCase();
+  }
+  function setOpacity(val) {
+    opacity = val / 100;
+    document.getElementById('opacityVal').textContent = val;
+    updatePreview();
+  }
+  updatePreview();
+
+  // CONTACT FORM
+  function submitForm() {
+    document.getElementById('formWrap').style.display = 'none';
+    document.getElementById('formSuccess').style.display = 'block';
+  }
+</script>
+</body>
+</html>
